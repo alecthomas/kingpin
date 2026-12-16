@@ -162,6 +162,9 @@ func (s *stringMapValue) Set(value string) error {
 	if len(parts) != 2 {
 		return fmt.Errorf("expected KEY=VALUE got '%s'", value)
 	}
+	if *s == nil {
+		*s = make(stringMapValue)
+	}
 	(*s)[parts[0]] = parts[1]
 	return nil
 }
