@@ -94,5 +94,18 @@ func TestSetValueDoesNotReset(t *testing.T) {
 		"key": "value",
 	}
 	app.Flag("set", "").StringMapVar(&mapping)
-	assert.NotEmpty(t, mapping)
+	_, err := app.Parse([]string{"--set", "other=value"})
+	assert.NoError(t, err)
+	assert.Equal(t, map[string]string{"key": "value", "other": "value"}, mapping)
+}
+
+func TestStringMapVarInitializesNilMap(t *testing.T) {
+	app := newTestApp()
+	var mapping map[string]string
+	app.Flag("set", "").StringMapVar(&mapping)
+	assert.Nil(t, mapping)
+
+	_, err := app.Parse([]string{"--set", "one=first", "--set", "two:second"})
+	assert.NoError(t, err)
+	assert.Equal(t, map[string]string{"one": "first", "two": "second"}, mapping)
 }
