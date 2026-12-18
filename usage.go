@@ -44,6 +44,12 @@ func FormatTwoColumns(w io.Writer, indent, padding, width int, rows [][2]string)
 // appropriate help context, such as which command to show help for.
 func (a *Application) Usage(args []string) {
 	context, err := a.parseContext(true, args)
+	if err != nil && context != nil {
+		// Keep application-level usage unless a default command is needed to parse args.
+		if defaultContext, defaultErr := a.ParseContext(args); defaultErr == nil && defaultContext.EOL() {
+			context, err = defaultContext, nil
+		}
+	}
 	a.FatalIfError(err, "")
 	if err := a.UsageForContext(context); err != nil {
 		panic(err)
