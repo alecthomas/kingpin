@@ -354,3 +354,59 @@ func TestRenderersMatchTemplates(t *testing.T) {
 		}
 	}
 }
+
+func TestUsageDefaultCommandFlags(t *testing.T) {
+	tests := []struct {
+		name string
+		args []string
+		want string
+	}{
+		{"application usage", nil, "usage: app <command>"},
+		{"application help flag", []string{"--help"}, "usage: app <command>"},
+		{"explicit default command help flag", []string{"primary", "--help"}, "usage: app primary"},
+		{"explicit command", []string{"other", "--other-flag"}, "usage: app other"},
+		{"explicit default command", []string{"primary", "--verbose"}, "usage: app primary"},
+		{"implicit default command", []string{"--verbose"}, "usage: app primary"},
+		{"nested default commands", []string{"--text", "hello"}, "usage: app primary inner"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var output bytes.Buffer
+			app := New("app", "Application help").UsageWriter(&output).Terminate(func(code int) {
+				t.Fatalf("Usage unexpectedly terminated with exit code %d", code)
+			})
+			primary := app.Command("primary", "Primary command").Default()
+			callbacks := 0
+			recordCallback := func(*ParseContext) error {
+				callbacks++
+				return nil
+			}
+			verbose := primary.Flag("verbose", "Verbose mode").
+				PreAction(recordCallback).Action(recordCallback).Bool()
+			if tt.name == "nested default commands" {
+				inner := primary.Command("inner", "Nested default command").Default()
+				inner.Flag("text", "Description").String()
+			}
+			other := app.Command("other", "Other command")
+			other.Flag("other-flag", "Other flag").Bool()
+
+			app.Usage(tt.args)
+			assert.Contains(t, output.String(), tt.want)
+			assert.False(t, *verbose, "Usage should not set flag values")
+			assert.Zero(t, callbacks, "Usage should not run flag callbacks")
+		})
+	}
+}
+
+func TestUsageDefaultCommandKeepsOriginalParseError(t *testing.T) {
+	var output bytes.Buffer
+	exitCode := 0
+	app := New("app", "Application help").ErrorWriter(&output).UsageWriter(io.Discard).Terminate(func(code int) {
+		exitCode = code
+	})
+	app.Command("primary", "Primary command").Default().Flag("verbose", "Verbose mode").Bool()
+
+	app.Usage([]string{"--unknown"})
+	assert.Equal(t, 1, exitCode)
+	assert.Contains(t, output.String(), "unknown long flag '--unknown'")
+}
