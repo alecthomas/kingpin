@@ -2,7 +2,6 @@ package kingpin
 
 import (
 	"io/ioutil"
-	"os"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -65,7 +64,7 @@ func TestRequiredArgWithEnvarMissingErrors(t *testing.T) {
 }
 
 func TestArgRequiredWithEnvar(t *testing.T) {
-	os.Setenv("TEST_ARG_ENVAR", "123")
+	t.Setenv("TEST_ARG_ENVAR", "123")
 	app := newTestApp()
 	flag := app.Arg("t", "").Envar("TEST_ARG_ENVAR").Required().Int()
 	_, err := app.Parse([]string{})
@@ -74,7 +73,7 @@ func TestArgRequiredWithEnvar(t *testing.T) {
 }
 
 func TestSubcommandArgRequiredWithEnvar(t *testing.T) {
-	os.Setenv("TEST_ARG_ENVAR", "123")
+	t.Setenv("TEST_ARG_ENVAR", "123")
 	app := newTestApp()
 	cmd := app.Command("command", "")
 	flag := cmd.Arg("t", "").Envar("TEST_ARG_ENVAR").Required().Int()

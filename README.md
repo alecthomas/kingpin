@@ -455,6 +455,19 @@ multiple times or if an error should be raised if several values are passed.
 The built-in `Value`s returning slices and maps, as well as `Counter` are
 examples of `Value`s that make a flag repeatable.
 
+Repeatable flags and arguments read one value per line from an environment
+variable by default. Use `EnvarSeparator` for a single-line list. For example,
+`TARGETS=east,west` supplies two targets to the following flag.
+
+```go
+targets := kingpin.Flag("target", "Target to contact.").Envar("TARGETS").EnvarSeparator(",").Strings()
+```
+
+The separator is literal and applies only to that flag or argument. One
+trailing separator is ignored. Other empty fields and whitespace are preserved.
+`EnvarSeparator("")` restores newline splitting. Command-line values such as
+`--target=east,west` still supply a single value.
+
 ### Boolean values
 
 Boolean values are uniquely managed by Kingpin. Each boolean flag will have a negative complement:
