@@ -147,16 +147,25 @@ func (a *ArgClause) Default(values ...string) *ArgClause {
 	return a
 }
 
-// Envar overrides the default value(s) for a flag from an environment variable,
-// if it is set. Several default values can be provided by using new lines to
-// separate them.
+// Envar overrides the argument's defaults from an environment variable.
+// Cumulative arguments split the value on newlines unless EnvarSeparator
+// specifies otherwise.
 func (a *ArgClause) Envar(name string) *ArgClause {
 	a.envar = name
 	a.noEnvar = false
 	return a
 }
 
-// NoEnvar forces environment variable defaults to be disabled for this flag.
+// EnvarSeparator sets the literal separator for a cumulative argument's
+// environment value. One trailing separator is ignored. An empty separator
+// restores newline splitting. Command-line values and explicit defaults are
+// never split.
+func (a *ArgClause) EnvarSeparator(separator string) *ArgClause {
+	a.envarSeparator = separator
+	return a
+}
+
+// NoEnvar forces environment variable defaults to be disabled for this argument.
 // Most useful in conjunction with app.DefaultEnvars().
 func (a *ArgClause) NoEnvar() *ArgClause {
 	a.envar = ""

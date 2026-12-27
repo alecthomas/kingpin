@@ -289,12 +289,19 @@ func (f *FlagClause) OverrideDefaultFromEnvar(envar string) *FlagClause {
 	return f.Envar(envar)
 }
 
-// Envar overrides the default value(s) for a flag from an environment variable,
-// if it is set. Several default values can be provided by using new lines to
-// separate them.
+// Envar overrides the flag's defaults from an environment variable. Repeatable
+// flags split the value on newlines unless EnvarSeparator specifies otherwise.
 func (f *FlagClause) Envar(name string) *FlagClause {
 	f.envar = name
 	f.noEnvar = false
+	return f
+}
+
+// EnvarSeparator sets the literal separator for a repeatable flag's environment
+// value. One trailing separator is ignored. An empty separator restores newline
+// splitting. Command-line values and explicit defaults are never split.
+func (f *FlagClause) EnvarSeparator(separator string) *FlagClause {
+	f.envarSeparator = separator
 	return f
 }
 

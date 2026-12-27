@@ -2,7 +2,6 @@ package kingpin
 
 import (
 	"io/ioutil"
-	"os"
 
 	"github.com/stretchr/testify/assert"
 
@@ -149,7 +148,7 @@ func TestRequiredWithEnvarMissingErrors(t *testing.T) {
 }
 
 func TestRequiredWithEnvar(t *testing.T) {
-	os.Setenv("TEST_ENVAR", "123")
+	t.Setenv("TEST_ENVAR", "123")
 	app := newTestApp()
 	flag := app.Flag("t", "").Envar("TEST_ENVAR").Required().Int()
 	_, err := app.Parse([]string{})
@@ -158,7 +157,7 @@ func TestRequiredWithEnvar(t *testing.T) {
 }
 
 func TestSubcommandFlagRequiredWithEnvar(t *testing.T) {
-	os.Setenv("TEST_ENVAR", "123")
+	t.Setenv("TEST_ENVAR", "123")
 	app := newTestApp()
 	cmd := app.Command("command", "")
 	flag := cmd.Flag("t", "").Envar("TEST_ENVAR").Required().Int()
@@ -207,7 +206,7 @@ func TestGetFlagAndOverrideDefault(t *testing.T) {
 }
 
 func TestEnvarOverrideDefault(t *testing.T) {
-	os.Setenv("TEST_ENVAR", "123")
+	t.Setenv("TEST_ENVAR", "123")
 	app := newTestApp()
 	flag := app.Flag("t", "").Default("default").Envar("TEST_ENVAR").String()
 	_, err := app.Parse([]string{})
@@ -233,7 +232,7 @@ func TestFlagMultipleValuesDefaultNonRepeatable(t *testing.T) {
 func TestFlagMultipleValuesDefaultEnvarUnix(t *testing.T) {
 	app := newTestApp()
 	a := app.Flag("a", "").Envar("TEST_MULTIPLE_VALUES").Strings()
-	os.Setenv("TEST_MULTIPLE_VALUES", "123\n456\n")
+	t.Setenv("TEST_MULTIPLE_VALUES", "123\n456\n")
 	_, err := app.Parse([]string{})
 	assert.NoError(t, err)
 	assert.Equal(t, []string{"123", "456"}, *a)
@@ -242,7 +241,7 @@ func TestFlagMultipleValuesDefaultEnvarUnix(t *testing.T) {
 func TestFlagMultipleValuesDefaultEnvarWindows(t *testing.T) {
 	app := newTestApp()
 	a := app.Flag("a", "").Envar("TEST_MULTIPLE_VALUES").Strings()
-	os.Setenv("TEST_MULTIPLE_VALUES", "123\r\n456\r\n")
+	t.Setenv("TEST_MULTIPLE_VALUES", "123\r\n456\r\n")
 	_, err := app.Parse([]string{})
 	assert.NoError(t, err)
 	assert.Equal(t, []string{"123", "456"}, *a)
@@ -251,7 +250,7 @@ func TestFlagMultipleValuesDefaultEnvarWindows(t *testing.T) {
 func TestFlagMultipleValuesDefaultEnvarNonRepeatable(t *testing.T) {
 	c := newTestApp()
 	a := c.Flag("foo", "foo").Envar("TEST_MULTIPLE_VALUES_NON_REPEATABLE").String()
-	os.Setenv("TEST_MULTIPLE_VALUES_NON_REPEATABLE", "123\n456")
+	t.Setenv("TEST_MULTIPLE_VALUES_NON_REPEATABLE", "123\n456")
 	_, err := c.Parse([]string{})
 	assert.NoError(t, err)
 	assert.Equal(t, "123\n456", *a)

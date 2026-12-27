@@ -3,6 +3,7 @@ package kingpin
 import (
 	"os"
 	"regexp"
+	"strings"
 )
 
 var (
@@ -12,8 +13,9 @@ var (
 )
 
 type envarMixin struct {
-	envar   string
-	noEnvar bool
+	envar          string
+	envarSeparator string
+	noEnvar        bool
 }
 
 func (e *envarMixin) HasEnvarValue() bool {
@@ -33,7 +35,15 @@ func (e *envarMixin) GetSplitEnvarValue() []string {
 		return []string{}
 	}
 
-	// Split by new line to extract multiple values, if any.
+	// As with newlines, allow one trailing separator as a terminator.
+	if sep := e.envarSeparator; sep != "" {
+		values := strings.Split(envarValue, sep)
+		if last := len(values) - 1; values[last] == "" {
+			return values[:last]
+		}
+		return values
+	}
+
 	trimmed := envVarValuesTrimmer.ReplaceAllString(envarValue, "")
 
 	return envVarValuesSplitter.Split(trimmed, -1)
